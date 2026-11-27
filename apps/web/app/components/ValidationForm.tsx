@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { supabase } from "@/lib/supabase/browser";
-import BmcDashboard from "./BmcDashboard";
+import { AnimatePresence, motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import BmcDashboard from "./BmcDashboard";
 import type { MarketAnalysis } from "./MarketDashboard";
 
-const API_URL = "http://localhost:8000/validate";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/validate`;
 
 type ProgressMsg = { type: "progress"; step: string; percent: number };
 type ResultMsg = {
@@ -85,11 +85,11 @@ export default function ValidationForm() {
         if (done) break;
         buf += decoder.decode(value, { stream: true });
 
-        const lines = buf.split("\n");
-        buf = lines.pop() ?? "";
+        const events = buf.split("\n\n");
+        buf = events.pop() ?? "";
 
-        for (const line of lines) {
-          const payload = line.replace(/^data: /, "").trim();
+        for (const event of events) {
+          const payload = event.replace(/^data:\s*/, "").trim();
           if (!payload) continue;
           try {
             const msg: ProgressMsg | ResultMsg = JSON.parse(payload);
